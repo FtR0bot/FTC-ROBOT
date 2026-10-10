@@ -17,7 +17,7 @@ class LauncherSubsystem(hardwareMap: HardwareMap) {
 
     companion object {
         const val TICKS_PER_REV = 28.0
-        const val MIN_LAUNCH_RPM = 1250.0
+        const val SPINUP_DELAY_SEC = 0.6 // 0.6s flywheel spin-up delay for maximum launch power
     }
 
     init {
@@ -28,6 +28,10 @@ class LauncherSubsystem(hardwareMap: HardwareMap) {
         )
     }
 
+    fun setTargetRpm(rpm: Double) {
+        targetVelocity = rpm
+    }
+
     fun adjustTarget(deltaRpm: Double) {
         targetVelocity += deltaRpm
     }
@@ -35,17 +39,18 @@ class LauncherSubsystem(hardwareMap: HardwareMap) {
     fun update(
         enabled: Boolean,
         batteryVoltage: Double,
-        paddleAngle: Double = 0.0,
-        isFeeding: Boolean = false
+        stepElapsedSec: Double = 1.0
     ): Double {
         if (enabled && targetVelocity > 0) {
             val targetTicksPerSec = (targetVelocity / 60.0) * TICKS_PER_REV
             launcherMotor.velocity = targetTicksPerSec
 
-            val currentRpm = (launcherMotor.velocity / TICKS_PER_REV) * 60.0
-            if (currentRpm >= MIN_LAUNCH_RPM) {
+            // Wait 0.6s for flywheel to reach full velocity before feeding elements
+            if (stepElapsedSec >= SPINUP_DELAY_SEC) {
                 feedRate = 1.0
                 return 0.5
+            } else {
+                feedRate = 0.0
             }
         } else {
             launcherMotor.velocity = 0.0
@@ -55,6 +60,7 @@ class LauncherSubsystem(hardwareMap: HardwareMap) {
     }
 
     fun stop() {
-        update(false, 12.0)
+        targetVelocity = 0.0
+        update(false, 12.0, 0.0)
     }
 }

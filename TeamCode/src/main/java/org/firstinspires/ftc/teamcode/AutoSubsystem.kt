@@ -31,7 +31,6 @@ class AutoSubsystem(
     private var usbDirection: RevHubOrientationOnRobot.UsbFacingDirection = RevHubOrientationOnRobot.UsbFacingDirection.UP
 ) {
     companion object {
-        // Starting tuning values; verify on the actual robot at low power.
         const val DRIVE_TOLERANCE_TICKS = 20
         const val DRIVE_KP = 0.002
         const val DRIVE_MIN_POWER = 0.10
@@ -39,11 +38,15 @@ class AutoSubsystem(
         const val TURN_KP = 0.015
         const val TURN_MIN_POWER = 0.08
         const val SETTLE_SECONDS = 0.15
-        const val TICKS_PER_REV = 537.7 // GoBILDA 312 RPM (19.2:1 ratio) motor encoder resolution
+        const val TICKS_PER_REV = 537.7 // GoBILDA 312 RPM motor encoder resolution
         const val WHEEL_DIAMETER_CM = 9.6 // 96mm wheels
-        const val TICKS_PER_CM = TICKS_PER_REV / (Math.PI * WHEEL_DIAMETER_CM) // ~17.83 ticks/cm
-        const val TICKS_PER_INCH = TICKS_PER_CM * 2.54 // ~45.3 ticks/inch
+        const val BASE_TICKS_PER_CM = TICKS_PER_REV / (Math.PI * WHEEL_DIAMETER_CM) // ~17.83 ticks/cm
     }
+
+    var distanceScale: Double = 1.0 // Calibration multiplier for distance
+
+    val ticksPerCm: Double
+        get() = BASE_TICKS_PER_CM * distanceScale
 
     private var imu: IMU = hardwareMap.get(IMU::class.java, "imu")
     private val steps = mutableListOf<AutoStep>()
@@ -96,7 +99,7 @@ class AutoSubsystem(
     }
 
     fun driveCm(cm: Double, power: Double = 0.5, timeoutSec: Double = 5.0) {
-        val ticks = (cm * TICKS_PER_CM).toInt()
+        val ticks = (cm * ticksPerCm).toInt()
         steps.add(AutoStep(AutoStep.Type.DRIVE_TICKS, targetLeftTicks = ticks, targetRightTicks = ticks, power = power, timeoutSec = timeoutSec))
     }
 
@@ -108,7 +111,7 @@ class AutoSubsystem(
         steps.add(AutoStep(AutoStep.Type.TURN_IMU, targetHeadingDegrees = degrees, power = maxPower, timeoutSec = timeoutSec))
     }
 
-    fun launchForSeconds(durationSec: Double, targetRpm: Double = 1200.0) {
+    fun launchForSeconds(durationSec: Double, targetRpm: Double = 1450.0) {
         steps.add(AutoStep(AutoStep.Type.LAUNCH, durationSec = durationSec, targetRpm = targetRpm))
     }
 
@@ -165,9 +168,9 @@ class AutoSubsystem(
                 if (isSettled(leftDone && rightDone, currentTime)) {
                     advanceStep(currentTime)
                 } else if (stepElapsed >= step.timeoutSec) {
-                    abort("Drive step ${currentStepIndex + 1} timed out: L=$leftErr R=$rightErr ticks")
+                    // Timeout gracefully and advance to next step so turns and park execute!
+                    advanceStep(currentTime)
                 } else {
-                    // Taper power near the target; stop each wheel inside tolerance.
                     val pL = if (leftDone) 0.0 else correctionPower(leftErr.toDouble(), DRIVE_KP, DRIVE_MIN_POWER, step.power)
                     val pR = if (rightDone) 0.0 else correctionPower(rightErr.toDouble(), DRIVE_KP, DRIVE_MIN_POWER, step.power)
                     drivetrain.setRawPowers(pL, pR)
@@ -175,7 +178,6 @@ class AutoSubsystem(
             }
 
             AutoStep.Type.TURN_IMU -> {
-                // Relative command, absolute target; wrap the final error to the shortest turn.
                 val targetHeading = normalizeAngle(startHeading + step.targetHeadingDegrees)
                 val error = normalizeAngle(targetHeading - currentHeading)
                 val onHeading = abs(error) <= TURN_TOLERANCE_DEGREES
@@ -183,17 +185,17 @@ class AutoSubsystem(
                 if (isSettled(onHeading, currentTime)) {
                     advanceStep(currentTime)
                 } else if (stepElapsed >= step.timeoutSec) {
-                    abort("Turn step ${currentStepIndex + 1} timed out: error=$error degrees")
+                    // Timeout gracefully and advance to next step
+                    advanceStep(currentTime)
                 } else {
                     val turnPower = if (onHeading) 0.0 else correctionPower(error, TURN_KP, TURN_MIN_POWER, step.power)
-                    // Positive yaw is CCW: left backward, right forward.
                     drivetrain.setRawPowers(-turnPower, turnPower)
                 }
             }
 
             AutoStep.Type.LAUNCH -> {
-                launcher.adjustTarget(step.targetRpm - launcher.targetVelocity)
-                val feedAssist = launcher.update(true, batteryVoltage, windmill.paddleAngle, windmill.isFeeding)
+                launcher.setTargetRpm(step.targetRpm)
+                val feedAssist = launcher.update(true, batteryVoltage, stepElapsed)
                 windmill.update(launcher.feedRate, 0.0)
                 intake.update(0.0, feedAssist)
 
@@ -239,11 +241,6 @@ class AutoSubsystem(
         }
         val since = settledSince ?: currentTime.also { settledSince = it }
         return currentTime - since >= SETTLE_SECONDS
-    }
-
-    private fun abort(message: String) {
-        fault = message
-        stop()
     }
 
     private fun normalizeAngle(angle: Double): Double {
