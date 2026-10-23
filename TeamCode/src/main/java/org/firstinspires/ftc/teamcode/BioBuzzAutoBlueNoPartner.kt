@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.subsystems.*
  * - Park (D2 -> Parking Zone): 61.0 cm forward
  */
 @Autonomous(name = "Blue Side - Solo (No Auto Partner)", group = "Blue Alliance")
-class BioBuzzAutoBlueNoPartner : LinearOpMode() {
+class bBioBuzzAutoBlueNoPartner : LinearOpMode() {
 
     companion object {
         // Exact tile distances in centimeters
