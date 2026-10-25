@@ -7,9 +7,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-/**
- * ssda
- */
 public class ControlGamepad {
 
     @TeleOp(name = "Control Gamepad", group = "TeleOp")
@@ -40,8 +37,8 @@ public class ControlGamepad {
 
         @Override
         public void loop() {
-            // X (Cross) apăsat -> pornește intake-ul
-            if (gamepad1.a) {
+
+            if (gamepad1.a) { // daca se apasa x
                 motorIntake.setPower(1.0);
                 leftIntakeServo.setPower(1.0);
                 rightIntakeServo.setPower(1.0);
@@ -51,8 +48,7 @@ public class ControlGamepad {
                 rightIntakeServo.setPower(0.0);
             }
 
-            // Triunghi apăsat -> pornește brațul
-            if (gamepad1.y) {
+            if (gamepad1.y) { // daca se apasa triungi
                 motorBrat.setPower(0.6);
             } else {
                 motorBrat.setPower(0.0);
