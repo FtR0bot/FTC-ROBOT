@@ -109,7 +109,7 @@ public class BioBuzzStarterbotTeleopMecanum2 extends OpMode {
     @Override
     public void loop() {
 
-        double forward = -gamepad1.left_stick_y;   // stick in fata = valoare negativa, de aceea minus
+        double forward = gamepad1.left_stick_y;   // stick in fata = valoare negativa, de aceea minus
         double strafe = gamepad1.left_stick_x;
         double rotate = gamepad1.right_stick_x;
 

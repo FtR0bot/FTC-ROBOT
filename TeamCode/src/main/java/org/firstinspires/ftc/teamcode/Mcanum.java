@@ -49,7 +49,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @TeleOp(name = "Mec BioBuzz StarterBot Teleop", group = "StarterBot")
 //@Disabled
- class BioBuzzStarterbotTeleopMecanum extends OpMode {
+public class Mcanum extends OpMode {
 
     // Declare OpMode members.
     private DcMotor leftFrontDrive = null;

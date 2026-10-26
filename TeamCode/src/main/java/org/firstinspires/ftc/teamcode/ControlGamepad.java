@@ -25,7 +25,7 @@ public class ControlGamepad {
         public void init() {
             motorBrat = hardwareMap.get(DcMotorEx.class, "launcher");
             motorIntake = hardwareMap.get(DcMotor.class, "intake");
-            servoBrat = hardwareMap.get(DcMotor.class, "windmillServo");
+            servoBrat = hardwareMap.get(DcMotor.class, "windmill");
             leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
             rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
