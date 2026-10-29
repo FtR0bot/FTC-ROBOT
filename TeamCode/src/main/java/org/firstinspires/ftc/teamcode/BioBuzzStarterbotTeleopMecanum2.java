@@ -60,7 +60,7 @@ public class BioBuzzStarterbotTeleopMecanum2 extends OpMode {
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
-        windmillServo = hardwareMap.get(ServoImplEx.class, "windmillServo");
+        windmillServo = hardwareMap.get(ServoImplEx.class, "windmill");
         windmillServo.setPwmRange(new PwmControl.PwmRange(500, 2500)); // cursa completa de 300 grade
         windmillServo.setPosition(OFFSET);
 
