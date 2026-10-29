@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
@@ -39,9 +40,9 @@ public class BioBuzzStarterbotTeleopMecanum2 extends OpMode {
         rightBackDrive = hardwareMap.get(DcMotor.class, "back_right");
 
 
-        leftFrontDrive.setDirection(DcMotor.Direction.REVERSE);
+        leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
-        leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
+        leftBackDrive.setDirection(DcMotor.Direction.FORWARD);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
 
         leftFrontDrive.setZeroPowerBehavior(BRAKE);
@@ -97,10 +98,10 @@ public class BioBuzzStarterbotTeleopMecanum2 extends OpMode {
     }
 
     public void mecanumDrive(double forward, double strafe, double rotate) {
-        double leftFrontPower = forward - strafe + rotate;
+        double leftFrontPower = forward + strafe + rotate;
         double rightFrontPower = forward + strafe - rotate;
         double leftBackPower = forward + strafe + rotate;
-        double rightBackPower = forward - strafe - rotate;
+        double rightBackPower = forward + strafe - rotate;
 
         double maxSpeed = 1.0;
 
