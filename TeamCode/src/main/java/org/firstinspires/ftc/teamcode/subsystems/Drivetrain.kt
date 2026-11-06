@@ -15,13 +15,14 @@ import kotlin.math.sin
 
 // Mecanum drive, rollers in an X pattern (viewed from above).
 // Wiring (top of the top view = robot front), set in the Driver Station robot config:
-//   Control Hub   port 0 = left_backwards, port 1 = right_backwards, port 2 = right_forward, port 3 = launcher
-//   Expansion Hub port 0 = left_forward,   port 1 = intake
+// Port mapping below must be verified against the DS robot config.
+//   Control Hub   port 0 = back_left, port 1 = back_right, port 2 = front_right, port 3 = launcher
+//   Expansion Hub port 0 = front_left,   port 1 = intake
 class Drivetrain(hardwareMap: HardwareMap) {
-    private val frontLeft: DcMotor = hardwareMap.get(DcMotor::class.java, "left_forward")
-    private val backLeft: DcMotor = hardwareMap.get(DcMotor::class.java, "left_backwards")
-    private val frontRight: DcMotor = hardwareMap.get(DcMotor::class.java, "right_forward")
-    private val backRight: DcMotor = hardwareMap.get(DcMotor::class.java, "right_backwards")
+    private val frontLeft: DcMotor = hardwareMap.get(DcMotor::class.java, "front_left")
+    private val backLeft: DcMotor = hardwareMap.get(DcMotor::class.java, "back_left")
+    private val frontRight: DcMotor = hardwareMap.get(DcMotor::class.java, "front_right")
+    private val backRight: DcMotor = hardwareMap.get(DcMotor::class.java, "back_right")
     private val motors = listOf(frontLeft, backLeft, frontRight, backRight)
     private val imu: IMU = hardwareMap.get(IMU::class.java, "imu")
 
