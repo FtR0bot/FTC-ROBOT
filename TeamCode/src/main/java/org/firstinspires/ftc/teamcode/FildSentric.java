@@ -7,16 +7,14 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 
-@TeleOp(name = "Mec BioBuzz StarterBot Teleop2", group = "StarterBot")
-public class BioBuzzStarterbotTeleopMecanum2 extends OpMode {
+@TeleOp(name = "Fild Sentric", group = "StarterBot")
+public class FildSentric extends OpMode {
 
     private DcMotor leftFrontDrive = null;
     private DcMotor leftBackDrive = null;
@@ -25,11 +23,6 @@ public class BioBuzzStarterbotTeleopMecanum2 extends OpMode {
     private DcMotorEx launcher = null;
 
     private IMU imu;
-
-
-    // --- Setari windmill ---
-
-
 
     @Override
     public void init() {
@@ -49,11 +42,6 @@ public class BioBuzzStarterbotTeleopMecanum2 extends OpMode {
         rightFrontDrive.setZeroPowerBehavior(BRAKE);
         leftBackDrive.setZeroPowerBehavior(BRAKE);
         rightBackDrive.setZeroPowerBehavior(BRAKE);
-
-        leftFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rightFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        leftBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rightBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         imu = hardwareMap.get(IMU.class, "imu");
 

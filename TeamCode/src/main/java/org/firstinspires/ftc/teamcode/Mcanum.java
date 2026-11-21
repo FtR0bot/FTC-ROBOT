@@ -26,12 +26,11 @@ public class Mcanum extends OpMode {
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
-    private DcMotor transfer = null;
 
 
 
     public final int LAUNCHER_TARGET_VELOCITY = 1250; //2678 RPM
-
+    public final int LAUNCHER_MIN_VELOCITY = 1200; //2571 RPM
 
     double leftFrontPower;
     double rightFrontPower;
@@ -52,13 +51,16 @@ public class Mcanum extends OpMode {
         windmillServo = hardwareMap.get(CRServo.class, "windmill");
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
-        transfer = hardwareMap.get(DcMotor.class, "transfer");
 
         leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
         leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
 
+        leftBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rightBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        leftFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rightFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
@@ -103,12 +105,6 @@ public class Mcanum extends OpMode {
         leftIntakeServo.setPower(intakePower);
         rightIntakeServo.setPower(intakePower);
 
-        if (gamepad1.a) {
-            transfer.setPower(1);
-        } else {
-            transfer.setPower(0);
-        }
-
         telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftFrontPower, rightFrontPower);
         telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad1.left_trigger, gamepad1.right_trigger);
     }
@@ -149,17 +145,11 @@ public class Mcanum extends OpMode {
             launcher.setVelocity(0);
         }
 
-        if (gamepad1.right_bumper && launcher.getVelocity() > LAUNCHER_TARGET_VELOCITY) {
-            transfer.setPower(1);
+        if (gamepad1.right_bumper && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
+            windmillServo.setPower(1);
             intakePower += 0.5;
         } else {
-            transfer.setPower(0);
-        }
-
-        if (gamepad1.a) {
-            transfer.setPower(1);
-        } else {
-            transfer.setPower(0);
+            windmillServo.setPower(0);
         }
 
     }
