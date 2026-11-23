@@ -169,12 +169,6 @@ public class mecanumTests extends OpMode {
             launcher.setPower(LAUNCHER_TARGET_VELOCITY);
         }
 
-        if (gamepad1.dpad_up) {    //daca apesi sageata sus
-            launcher.setPower(0);
-        } else {
-            launcher.setPower(0);
-        }
-
     }
 }
 
