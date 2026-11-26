@@ -24,14 +24,16 @@ public class Mcanum extends OpMode {
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
     private DcMotor transfer = null;
+    private DcMotor transfer2 = null;
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
-    private CRServo windmillServo = null;
 
 
 
 
-    public final int LAUNCHER_TARGET_VELOCITY = 1250; //2678 RPM
+
+    public final int LAUNCHER_TARGET_VELOCITY = 1100;
+             //2678 RPM
     public final int LAUNCHER_MIN_VELOCITY = 1100; //2571 RPM
 
     double leftFrontPower;
@@ -50,16 +52,17 @@ public class Mcanum extends OpMode {
         rightBackDrive = hardwareMap.get(DcMotor.class, "back_right");
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "windmill");
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
+        transfer2 = hardwareMap.get(DcMotor.class, "transfer2");
 
         leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
         leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
         transfer.setDirection(DcMotorSimple.Direction.FORWARD);
+        transfer2.setDirection(DcMotorSimple.Direction.REVERSE);
 
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
@@ -76,11 +79,11 @@ public class Mcanum extends OpMode {
 
         leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
-        windmillServo.setPower(0);
         transfer.setPower(0);
+        transfer2.setPower(0);
+        launcher.setPower(LAUNCHER_TARGET_VELOCITY);
 
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
-        windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
         telemetry.addData("Status", "Initialized");
     }
@@ -139,19 +142,69 @@ public class Mcanum extends OpMode {
     }
 
     void launch() {
-        
 
         if (gamepad1.right_bumper) {
-            launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
-        } else {
-            launcher.setVelocity(0);
-        }
-
-        if (gamepad1.right_bumper && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
             transfer.setPower(1);
-            intakePower += 0.5;
+            intakePower = 1;
+            transfer2.setPower(1);
         } else {
             transfer.setPower(0);
+            intakePower = 0;
+            transfer2.setPower(0);
+        }
+
+        if (gamepad1.a) {     //daca apesi x
+            transfer.setPower(1);
+        } else {
+            transfer.setPower(0);
+        }
+
+        if (gamepad1.b) {    //daca apesi o
+            transfer.setPower(-1);
+        } else {
+            transfer.setPower(0);
+        }
+
+        if (gamepad1.x) {    //daca apesi patrat
+            launcher.setPower(-1);
+        } else {
+            launcher.setPower(LAUNCHER_TARGET_VELOCITY);
+        }
+
+        if (gamepad1.y) {    //daca apesi triunghi
+            launcher.setPower(0);
+        } else {
+            launcher.setPower(LAUNCHER_TARGET_VELOCITY);
+        }
+
+        if (gamepad1.dpad_up) {
+            transfer2.setPower(1);
+        } else {
+            transfer2.setPower(0);
+        }
+
+        if (gamepad1.dpad_down) {
+            transfer2.setPower(-1);
+        } else {
+            transfer2.setPower(0);
+        }
+
+        if (gamepad1.right_trigger>0.5) {
+            transfer2.setPower(1);
+            intakePower = 1;
+        } else {
+            transfer2.setPower(0);
+            intakePower = 0;
+
+        }
+
+        if (gamepad1.right_trigger > 0.5) {
+            transfer2.setPower(1);
+            intakePower = 1;
+        } else {
+            transfer2.setPower(0);
+            intakePower = 0;
+
         }
 
     }

@@ -31,7 +31,7 @@ public class mecanumTests extends OpMode {
 
 
 
-    public final int LAUNCHER_TARGET_VELOCITY = 1250; //2678 RPM
+    public final int LAUNCHER_TARGET_VELOCITY = 1190; //2678 RPM
     public final int LAUNCHER_MIN_VELOCITY = 1100; //2571 RPM
 
     double leftFrontPower;
