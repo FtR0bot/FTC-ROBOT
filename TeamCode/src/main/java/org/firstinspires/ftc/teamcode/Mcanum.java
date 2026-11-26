@@ -34,7 +34,7 @@ public class Mcanum extends OpMode {
 
     public final int LAUNCHER_TARGET_VELOCITY = 1100;
              //2678 RPM
-    public final int LAUNCHER_MIN_VELOCITY = 1100; //2571 RPM
+    public final int LAUNCHER_MIN_VELOCITY = 1100;
 
     double leftFrontPower;
     double rightFrontPower;
