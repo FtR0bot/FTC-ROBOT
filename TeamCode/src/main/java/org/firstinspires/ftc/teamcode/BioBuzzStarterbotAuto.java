@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class BioBuzzStarterbotAuto extends LinearOpMode {
 
     private DcMotor frontLeft, frontRight, backLeft, backRight;
-    private Servo shooterServo;
+    private DcMotor shooterServo;
 
     private static final double SHOOTER_REST_POS = 0.0;
     private static final double SHOOTER_PUSH_POS = 1.0;
@@ -28,7 +28,7 @@ public class BioBuzzStarterbotAuto extends LinearOpMode {
         frontRight = hardwareMap.get(DcMotor.class, "front_right");
         backLeft = hardwareMap.get(DcMotor.class, "back_left");
         backRight = hardwareMap.get(DcMotor.class, "back_right");
-        shooterServo = hardwareMap.get(Servo.class, "shooter_servo");
+        shooterServo = hardwareMap.get(DcMotor.class, "launcher");
 
         frontRight.setDirection(DcMotor.Direction.REVERSE);
         backRight.setDirection(DcMotor.Direction.REVERSE);
@@ -38,7 +38,7 @@ public class BioBuzzStarterbotAuto extends LinearOpMode {
         backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        shooterServo.setPosition(SHOOTER_REST_POS);
+        shooterServo.setPower(SHOOTER_REST_POS);
 
         telemetry.addData("Stare", "Mecanum Inițializat!");
         telemetry.update();
@@ -52,10 +52,10 @@ public class BioBuzzStarterbotAuto extends LinearOpMode {
             telemetry.addData("Meci", "Lansare piesa %d din 4...", i);
             telemetry.update();
 
-            shooterServo.setPosition(SHOOTER_PUSH_POS);
+            shooterServo.setPower(SHOOTER_PUSH_POS);
             sleep(600);
 
-            shooterServo.setPosition(SHOOTER_REST_POS);
+            shooterServo.setPower(SHOOTER_REST_POS);
             sleep(600);
         }
 

@@ -38,10 +38,10 @@ public class JustWheels extends OpMode {
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
 
 
-        //leftBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        //rightBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        //leftFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        //rightFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        leftBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rightBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        leftFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rightFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         leftFrontDrive.setZeroPowerBehavior(BRAKE);
         rightFrontDrive.setZeroPowerBehavior(BRAKE);
