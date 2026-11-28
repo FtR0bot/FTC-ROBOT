@@ -32,9 +32,9 @@ public class Mcanum extends OpMode {
 
 
 
-    public final int LAUNCHER_TARGET_VELOCITY = 900;
-             //2678 RPM
-    public final int LAUNCHER_MIN_VELOCITY = 1100;
+    // 1350 ticks/s = 50% faster than the previous 900 ticks/s
+    public final int LAUNCHER_TARGET_VELOCITY = 1250;
+    public final int LAUNCHER_MIN_VELOCITY = 1350;
 
     double leftFrontPower;
     double rightFrontPower;
@@ -81,7 +81,7 @@ public class Mcanum extends OpMode {
         rightIntakeServo.setPower(0);
         transfer.setPower(0);
         transfer2.setPower(0);
-        launcher.setPower(LAUNCHER_TARGET_VELOCITY);
+        launcher.setVelocity(0);
 
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
@@ -111,6 +111,7 @@ public class Mcanum extends OpMode {
 
         telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftFrontPower, rightFrontPower);
         telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad1.left_trigger, gamepad1.right_trigger);
+        telemetry.addData("Launcher velocity", "%.0f / %d ticks/s", launcher.getVelocity(), LAUNCHER_TARGET_VELOCITY);
     }
 
 
@@ -127,7 +128,6 @@ public class Mcanum extends OpMode {
         double max = Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower));
         max = Math.max(max, Math.abs(leftBackPower));
         max = Math.max(max, Math.abs(rightBackPower));
-
         if (max > 1.0) {
             leftFrontPower /= max;
             rightFrontPower /= max;
@@ -165,16 +165,14 @@ public class Mcanum extends OpMode {
             transfer.setPower(0);
         }
 
-        if (gamepad1.x) {    //daca apesi patrat
-            launcher.setPower(-1);
-        } else {
-            launcher.setPower(LAUNCHER_TARGET_VELOCITY);
-        }
-
+        // Use velocity (ticks/s), not setPower(): setPower() is clamped to -1..1,
+        // so values like 900/1100 always meant full power.
         if (gamepad1.y) {    //daca apesi triunghi
-            launcher.setPower(0);
+            launcher.setVelocity(0);
+        } else if (gamepad1.x) {    //daca apesi patrat
+            launcher.setVelocity(-LAUNCHER_TARGET_VELOCITY);
         } else {
-            launcher.setPower(LAUNCHER_TARGET_VELOCITY);
+            launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
         }
 
         if (gamepad1.dpad_up) {
