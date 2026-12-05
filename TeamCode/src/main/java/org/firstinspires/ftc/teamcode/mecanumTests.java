@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-@TeleOp(name = "MecanumTest", group = "StarterBot")
+@TeleOp(name = "Mecanum", group = "StarterBot")
 //@Disabled
 public class mecanumTests extends OpMode {
 
@@ -24,6 +24,7 @@ public class mecanumTests extends OpMode {
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
     private DcMotor transfer = null;
+    private DcMotor transfer2 = null;
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
 
@@ -31,8 +32,9 @@ public class mecanumTests extends OpMode {
 
 
 
-    public final int LAUNCHER_TARGET_VELOCITY = 900; //2678 RPM
-    public final int LAUNCHER_MIN_VELOCITY = 1100; //2571 RPM
+    public final int LAUNCHER_TARGET_VELOCITY = 1250;
+    //2678 RPM
+    public final int LAUNCHER_MIN_VELOCITY = 1100;
 
     double leftFrontPower;
     double rightFrontPower;
@@ -53,13 +55,14 @@ public class mecanumTests extends OpMode {
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
+        transfer2 = hardwareMap.get(DcMotor.class, "transfer2");
 
         leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
         leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
         transfer.setDirection(DcMotorSimple.Direction.FORWARD);
-
+        transfer2.setDirection(DcMotorSimple.Direction.REVERSE);
 
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
@@ -71,18 +74,14 @@ public class mecanumTests extends OpMode {
         intake.setZeroPowerBehavior(BRAKE);
 
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        leftFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        leftBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rightBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rightFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
 
         launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
 
         leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
         transfer.setPower(0);
-        launcher.setPower(LAUNCHER_TARGET_VELOCITY);
+        transfer2.setPower(0);
+        launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
 
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
@@ -112,6 +111,7 @@ public class mecanumTests extends OpMode {
 
         telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftFrontPower, rightFrontPower);
         telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad1.left_trigger, gamepad1.right_trigger);
+        telemetry.addData("Velocity", launcher.getVelocity());
     }
 
 
@@ -144,35 +144,38 @@ public class mecanumTests extends OpMode {
 
     void launch() {
 
-        if (gamepad1.right_bumper) {
+        if ( gamepad1.right_bumper){
             transfer.setPower(1);
-            intakePower += 0.5;
-        } else {
-            transfer.setPower(0);
-        }
-
-        if (gamepad1.a) {     //daca apesi x
-            transfer.setPower(1);
-        } else {
-            transfer.setPower(0);
-        }
-
-        if (gamepad1.b) {    //daca apesi o
+            transfer2.setPower(1);
+        } else if (gamepad1.right_trigger > 0) {
+            intakePower = 1;
+            transfer2.setPower(1);
+        } else if (gamepad1.left_bumper) {
+            intakePower = -1;
             transfer.setPower(-1);
+            transfer2.setPower(-1);
+        } else if (gamepad1.left_trigger > 0) {
+            intakePower = -1;
+            transfer2.setPower(-1);
+        } else if (gamepad1.dpad_left) {
+            transfer.setPower(-1);
+        } else if (gamepad1.dpad_right) {
+            transfer.setPower(1);
+        } else if (gamepad1.dpad_down) {
+            transfer2.setPower(-1);
+        } else if (gamepad1.dpad_up) {
+            transfer2.setPower(1);
+        } else if (gamepad1.a) {
+            intakePower = -1;
+        } else if (gamepad1.y) {
+            intakePower = 1;
+        } else if (gamepad1.touchpad) {
+            transfer.setPower(-1);
+            transfer2.setPower(-1);
         } else {
+            intakePower = 0;
             transfer.setPower(0);
-        }
-
-        if (gamepad1.x) {    //daca apesi patrat
-            launcher.setPower(-1);
-        } else {
-            launcher.setPower(LAUNCHER_TARGET_VELOCITY);
-        }
-
-        if (gamepad1.y) {    //daca apesi triunghi
-            launcher.setPower(0);
-        } else {
-            launcher.setPower(LAUNCHER_TARGET_VELOCITY);
+            transfer2.setPower(0);
         }
 
     }

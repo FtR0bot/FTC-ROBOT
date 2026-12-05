@@ -67,8 +67,8 @@ public class FildSentric extends OpMode {
     @Override
     public void loop() {
 
-        double forward = -gamepad1.left_stick_y;
-        double strafe = gamepad1.right_stick_y;
+        double forward = -gamepad1.left_stick_y; //-gamepad1.left_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x
+        double strafe = gamepad1.left_stick_x;
         double rotate = gamepad1.right_stick_x;
 
         if (gamepad1.y) {
