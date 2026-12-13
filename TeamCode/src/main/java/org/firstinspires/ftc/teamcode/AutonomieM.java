@@ -94,10 +94,10 @@ public class AutonomieM extends LinearOpMode {
         shoot(SHOTS);
 
         // 2. 5 patrate in spate
-        drive(-5 * TILE_CM, 0);
+        drive(0 * TILE_CM, 120);
 
         // 3. 2 patrate la dreapta
-        drive(0, 2 * TILE_CM);
+        drive(-210,0 * TILE_CM);
 
         // 4. Stop
         stopAll();

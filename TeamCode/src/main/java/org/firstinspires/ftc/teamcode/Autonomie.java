@@ -58,13 +58,13 @@ public class Autonomie extends LinearOpMode {
         if (!opModeIsActive()) return;
 
         // 1) Inainte 240 cm
-        muta(240, 240, 240, 240, 1.0);
+        muta(24, 24, 24, 24, 0.5);
 
         // 2) Aruncare
         if (TRAGE) trage();
 
         // 3) Stanga (strafe) 120 cm: FL -, FR +, BL +, BR -
-        muta(-120, 120, 120, -120, FACTOR_STRAFE);
+        muta(0, 0, 0, 0, FACTOR_STRAFE);
 
         // 4) Oprire
         opresteTot();
