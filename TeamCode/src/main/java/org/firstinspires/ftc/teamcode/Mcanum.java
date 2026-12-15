@@ -1,10 +1,7 @@
-
 package org.firstinspires.ftc.teamcode;
 
-import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
-
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -12,175 +9,146 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-@TeleOp(name = "Mecanum", group = "StarterBot")
-//@Disabled
-public class Mcanum extends OpMode {
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
+@TeleOp(name = "Field Centric Mecanum", group = "StarterBot")
+public class Mcanum extends LinearOpMode {
 
-    private DcMotor leftFrontDrive = null;
-    private DcMotor leftBackDrive = null;
-    private DcMotor rightFrontDrive = null;
-    private DcMotor rightBackDrive = null;
-    private DcMotorEx launcher = null;
-    private DcMotor intake = null;
-    private DcMotor transfer = null;
-    private DcMotor transfer2 = null;
-    private CRServo leftIntakeServo = null;
-    private CRServo rightIntakeServo = null;
-
-
-
-
+    private DcMotor frontLeft, frontRight, backLeft, backRight;
+    private DcMotorEx launcher;
+    private DcMotor intake, transfer, transfer2;
+    private CRServo leftIntakeServo, rightIntakeServo;
+    private GoBildaPinpointDriver pinpoint;
 
     public final int LAUNCHER_TARGET_VELOCITY = 1250;
-    //2678 RPM
     public final int LAUNCHER_MIN_VELOCITY = 1100;
 
-    double leftFrontPower;
-    double rightFrontPower;
-    double leftBackPower;
-    double rightBackPower;
-
-    double intakePower;
+    private double intakePower = 0;
+    private double headingZero = 0;
 
     @Override
-    public void init() {
-
-        leftFrontDrive = hardwareMap.get(DcMotor.class, "front_left");
-        rightFrontDrive = hardwareMap.get(DcMotor.class, "front_right");
-        leftBackDrive = hardwareMap.get(DcMotor.class, "back_left");
-        rightBackDrive = hardwareMap.get(DcMotor.class, "back_right");
+    public void runOpMode() {
+        // ---------- Hardware ----------
+        frontLeft = hardwareMap.get(DcMotor.class, "front_left");
+        frontRight = hardwareMap.get(DcMotor.class, "front_right");
+        backLeft = hardwareMap.get(DcMotor.class, "back_left");
+        backRight = hardwareMap.get(DcMotor.class, "back_right");
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
-        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
         transfer2 = hardwareMap.get(DcMotor.class, "transfer2");
+        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
+        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
-        rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
-        leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
-        rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
+        // Directii drive (din FieldCentric)
+        frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+        backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+        frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
+        backRight.setDirection(DcMotorSimple.Direction.FORWARD);
+
         transfer.setDirection(DcMotorSimple.Direction.FORWARD);
         transfer2.setDirection(DcMotorSimple.Direction.REVERSE);
+        rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-
-        leftFrontDrive.setZeroPowerBehavior(BRAKE);
-        rightFrontDrive.setZeroPowerBehavior(BRAKE);
-        leftBackDrive.setZeroPowerBehavior(BRAKE);
-        rightBackDrive.setZeroPowerBehavior(BRAKE);
-        intake.setZeroPowerBehavior(BRAKE);
-
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
+        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(40, 0, 0, 12.5));
 
         leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
         transfer.setPower(0);
         transfer2.setPower(0);
-        launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
 
-        rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        pinpoint.resetPosAndIMU();
 
         telemetry.addData("Status", "Initialized");
-    }
+        telemetry.update();
 
-    @Override
-    public void init_loop() {
-    }
+        waitForStart();
 
-    @Override
-    public void start() {
-    }
+        launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
 
-    @Override
-    public void loop() {
+        while (opModeIsActive()) {
+            driveFieldCentric();
+            handleMechanisms();
 
-        mecanumDrive(-gamepad1.left_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
-
-        intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
-
-        launch();
-
-        intake.setPower(intakePower);
-        leftIntakeServo.setPower(intakePower);
-        rightIntakeServo.setPower(intakePower);
-
-        telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftFrontPower, rightFrontPower);
-        telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad1.left_trigger, gamepad1.right_trigger);
-        telemetry.addData("Velocity", launcher.getVelocity());
-    }
-
-
-    @Override
-    public void stop() {
-    }
-
-    void mecanumDrive(double forward, double strafe, double rotate) {
-        leftFrontPower = - forward - strafe - rotate;
-        rightFrontPower = - forward + strafe + rotate;
-        leftBackPower =  forward + strafe - rotate;
-        rightBackPower =  forward - strafe + rotate;
-
-        double max = Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower));
-        max = Math.max(max, Math.abs(leftBackPower));
-        max = Math.max(max, Math.abs(rightBackPower));
-
-        if (max > 1.0) {
-            leftFrontPower /= max;
-            rightFrontPower /= max;
-            leftBackPower /= max;
-            rightBackPower /= max;
+            telemetry.addData("Launcher velocity", launcher.getVelocity());
+            telemetry.addData("Launcher ready", launcher.getVelocity() >= LAUNCHER_MIN_VELOCITY);
+            telemetry.update();
         }
-
-        leftFrontDrive.setPower(leftFrontPower);
-        rightFrontDrive.setPower(rightFrontPower);
-        leftBackDrive.setPower(leftBackPower);
-        rightBackDrive.setPower(rightBackPower);
     }
 
-    void launch() {
+    private void driveFieldCentric() {
+        pinpoint.update();
+        double heading = pinpoint.getHeading(AngleUnit.RADIANS);
 
-        if ( gamepad1.right_bumper){
-            transfer.setPower(1);
-            transfer2.setPower(1);
+        if (gamepad1.options) {
+            headingZero = heading;
+        }
+        double angle = heading - headingZero;
+
+        double y = -gamepad1.left_stick_x;
+        double x = -gamepad1.left_stick_y;
+        double rx = gamepad1.right_stick_x;
+
+        double rotX = x * Math.cos(-angle) - y * Math.sin(-angle);
+        double rotY = x * Math.sin(-angle) + y * Math.cos(-angle);
+
+        double max = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1.0);
+
+        frontLeft.setPower((rotY + rotX + rx) / max);
+        backLeft.setPower((rotY - rotX + rx) / max);
+        frontRight.setPower((rotY - rotX - rx) / max);
+        backRight.setPower((rotY + rotX - rx) / max);
+    }
+
+    private void handleMechanisms() {
+        intakePower = 0;
+        double t1 = 0;
+        double t2 = 0;
+
+        if (gamepad1.right_bumper) {
+            t1 = 1;
+            t2 = 1;
         } else if (gamepad1.right_trigger > 0) {
             intakePower = 1;
-            transfer2.setPower(1);
+            t2 = 1;
         } else if (gamepad1.left_bumper) {
             intakePower = -1;
-            transfer.setPower(-1);
-            transfer2.setPower(-1);
+            t1 = -1;
+            t2 = -1;
         } else if (gamepad1.left_trigger > 0) {
             intakePower = -1;
-            transfer2.setPower(-1);
+            t2 = -1;
         } else if (gamepad1.dpad_left) {
-            transfer.setPower(-1);
+            t1 = -1;
         } else if (gamepad1.dpad_right) {
-            transfer.setPower(1);
+            t1 = 1;
         } else if (gamepad1.dpad_down) {
-            transfer2.setPower(-1);
+            t2 = -1;
         } else if (gamepad1.dpad_up) {
-            transfer2.setPower(1);
+            t2 = 1;
         } else if (gamepad1.a) {
             intakePower = -1;
         } else if (gamepad1.y) {
             intakePower = 1;
         } else if (gamepad1.touchpad) {
-            transfer.setPower(-1);
-            transfer2.setPower(-1);
-        } else {
-            intakePower = 0;
-            transfer.setPower(0);
-            transfer2.setPower(0);
+            t1 = -1;
+            t2 = -1;
         }
 
+        transfer.setPower(t1);
+        transfer2.setPower(t2);
+        intake.setPower(intakePower);
+        leftIntakeServo.setPower(intakePower);
+        rightIntakeServo.setPower(intakePower);
     }
 }
-
-
-
-
