@@ -18,8 +18,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  *  3. Merge 2 patrate la dreapta
  *  4. Stop
  */
-@Autonomous(name = "AutonomieM", group = "StarterBot")
-public class AutonomieM extends LinearOpMode {
+@Autonomous(name = "Front Park", group = "StarterBot")
+public class frontPark extends LinearOpMode {
 
     // ---------- Drive ----------
     // goBILDA 312 RPM = 537.7 ticks/rotatie; roata mecanum goBILDA = 104 mm
@@ -30,17 +30,7 @@ public class AutonomieM extends LinearOpMode {
     static final double STRAFE_FACTOR = 1.1;     // creste daca strafe-ul ramane scurt
     static final double DRIVE_POWER   = 0.5;
 
-    // ---------- Lansator (aceleasi valori ca in TeleOp) ----------
-    static final int    LAUNCHER_TARGET_VELOCITY = 1250;
-    static final int    LAUNCHER_MIN_VELOCITY    = 1100;
-    static final int    SHOTS                    = 4;
-    static final long   FEED_MS                  = 300;  // cat merge transferul pentru o bila
-    static final long   BETWEEN_SHOTS_MS         = 500;  // pauza intre bile
-
     private DcMotor leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive;
-    private DcMotorEx launcher;
-    private DcMotor intake, transfer, transfer2;
-    private CRServo leftIntakeServo, rightIntakeServo;
 
     private final ElapsedTime timer = new ElapsedTime();
 
@@ -51,92 +41,31 @@ public class AutonomieM extends LinearOpMode {
         rightFrontDrive = hardwareMap.get(DcMotor.class, "front_right");
         leftBackDrive   = hardwareMap.get(DcMotor.class, "back_left");
         rightBackDrive  = hardwareMap.get(DcMotor.class, "back_right");
-        intake          = hardwareMap.get(DcMotor.class, "intake");
-        launcher        = hardwareMap.get(DcMotorEx.class, "launcher");
-        leftIntakeServo  = hardwareMap.get(CRServo.class, "left_intake_servo");
-        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
-        transfer        = hardwareMap.get(DcMotor.class, "transfer");
-        transfer2       = hardwareMap.get(DcMotor.class, "transfer2");
 
         // Aceleasi directii ca in TeleOp
         leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
         leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
-        transfer.setDirection(DcMotorSimple.Direction.FORWARD);
-        transfer2.setDirection(DcMotorSimple.Direction.REVERSE);
-        rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
         for (DcMotor m : driveMotors()) {
             m.setZeroPowerBehavior(BRAKE);
             m.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             m.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
-        intake.setZeroPowerBehavior(BRAKE);
-
-        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(40, 0, 0, 12.5));
-
-        transfer.setPower(0);
-        transfer2.setPower(0);
-        intake.setPower(0);
-        leftIntakeServo.setPower(0);
-        rightIntakeServo.setPower(0);
-
-        telemetry.addData("Status", "Initialized - apasa START");
-        telemetry.update();
 
         waitForStart();
         if (isStopRequested()) return;
 
-        // 1. Trage de 4 ori
-        shoot(SHOTS);
-
         // 2. 5 patrate in spate
-        drive(0 * TILE_CM, 120);
+        drive(0 * TILE_CM, 60);
 
         // 3. 2 patrate la dreapta
-        drive(-210,0 * TILE_CM);
-
-        // 4. Stop
-        stopAll();
-        telemetry.addData("Status", "Autonomie terminata");
-        telemetry.update();
+        drive(44, 0 * TILE_CM);
     }
 
     private DcMotor[] driveMotors() {
         return new DcMotor[]{leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive};
-    }
-
-    /** Porneste lansatorul si trage de n ori cu transfer + transfer2 (ca right_bumper din TeleOp). */
-    private void shoot(int n) {
-        launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
-
-        for (int i = 0; i < n && opModeIsActive(); i++) {
-            // asteapta pana lansatorul e la viteza (max 3 sec)
-            timer.reset();
-            while (opModeIsActive() && launcher.getVelocity() < LAUNCHER_MIN_VELOCITY && timer.seconds() < 3) {
-                telemetry.addData("Velocity", launcher.getVelocity());
-                telemetry.addData("Lansari", i);
-                telemetry.update();
-            }
-
-            // impinge o bila
-            transfer.setPower(1);
-            transfer2.setPower(1);
-            sleep(FEED_MS);
-            transfer.setPower(0);
-            transfer2.setPower(0);
-
-            telemetry.addData("Lansari", i + 1);
-            telemetry.update();
-            sleep(BETWEEN_SHOTS_MS);
-        }
-
-        launcher.setVelocity(0);
-        transfer.setPower(0);
-        transfer2.setPower(0);
     }
 
     /**
@@ -181,13 +110,4 @@ public class AutonomieM extends LinearOpMode {
         sleep(200);
     }
 
-    private void stopAll() {
-        for (DcMotor m : driveMotors()) m.setPower(0);
-        launcher.setVelocity(0);
-        intake.setPower(0);
-        transfer.setPower(0);
-        transfer2.setPower(0);
-        leftIntakeServo.setPower(0);
-        rightIntakeServo.setPower(0);
-    }
 }

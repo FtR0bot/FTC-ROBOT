@@ -11,8 +11,8 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-@TeleOp(name = "Field Centric Mecanum", group = "StarterBot")
-public class Mcanum extends LinearOpMode {
+@TeleOp(name = "Field Centric Full", group = "StarterBot")
+public class FildCentricFull extends LinearOpMode {
 
     private DcMotor frontLeft, frontRight, backLeft, backRight;
     private DcMotorEx launcher;
@@ -33,15 +33,14 @@ public class Mcanum extends LinearOpMode {
         frontRight = hardwareMap.get(DcMotor.class, "front_right");
         backLeft = hardwareMap.get(DcMotor.class, "back_left");
         backRight = hardwareMap.get(DcMotor.class, "back_right");
-        intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
+        intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
         transfer2 = hardwareMap.get(DcMotor.class, "transfer2");
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        // Directii drive (din FieldCentric)
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -59,6 +58,10 @@ public class Mcanum extends LinearOpMode {
 
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        frontRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(40, 0, 0, 12.5));
 
@@ -95,8 +98,8 @@ public class Mcanum extends LinearOpMode {
         }
         double angle = heading - headingZero;
 
-        double y = -gamepad1.left_stick_x;
-        double x = -gamepad1.left_stick_y;
+        double y = gamepad1.left_stick_x;
+        double x = gamepad1.left_stick_y;
         double rx = gamepad1.right_stick_x;
 
         double rotX = x * Math.cos(-angle) - y * Math.sin(-angle);
