@@ -11,18 +11,9 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-/**
- * Autonomie mecanum (facuta dupa TeleOp-ul "Mecanum" / Mcanum.java):
- *  1. Trage de 4 ori
- *  2. Merge 5 patrate in spate
- *  3. Merge 2 patrate la dreapta
- *  4. Stop
- */
 @Autonomous(name = "Shoot Left Park", group = "StarterBot")
 public class ShootLeftPark extends LinearOpMode {
 
-    // ---------- Drive ----------
-    // goBILDA 312 RPM = 537.7 ticks/rotatie; roata mecanum goBILDA = 104 mm
     static final double TICKS_PER_REV = 537.7;
     static final double WHEEL_DIAM_CM = 10.4;
     static final double TICKS_PER_CM  = TICKS_PER_REV / (WHEEL_DIAM_CM * Math.PI);
@@ -30,7 +21,6 @@ public class ShootLeftPark extends LinearOpMode {
     static final double STRAFE_FACTOR = 1.1;     // creste daca strafe-ul ramane scurt
     static final double DRIVE_POWER   = 0.8;
 
-    // ---------- Lansator (aceleasi valori ca in TeleOp) ----------
     static final int    LAUNCHER_TARGET_VELOCITY = 1250;
     static final int    LAUNCHER_MIN_VELOCITY    = 1100;
     static final int    SHOTS                    = 4;
@@ -46,7 +36,6 @@ public class ShootLeftPark extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        // ---------- Hardware (aceleasi nume ca in TeleOp) ----------
         leftFrontDrive  = hardwareMap.get(DcMotor.class, "front_left");
         rightFrontDrive = hardwareMap.get(DcMotor.class, "front_right");
         leftBackDrive   = hardwareMap.get(DcMotor.class, "back_left");
@@ -58,7 +47,6 @@ public class ShootLeftPark extends LinearOpMode {
         transfer        = hardwareMap.get(DcMotor.class, "transfer");
         transfer2       = hardwareMap.get(DcMotor.class, "transfer2");
 
-        // Aceleasi directii ca in TeleOp
         leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
         leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
@@ -90,16 +78,12 @@ public class ShootLeftPark extends LinearOpMode {
         waitForStart();
         if (isStopRequested()) return;
 
-        // 1. Trage de 4 ori
         shoot(SHOTS);
 
-        // 2. 5 patrate in spate
         drive(0 * TILE_CM, 105);
 
-        // 3. 2 patrate la dreapta
         drive(-220, 0 * TILE_CM);
 
-        // 4. Stop
         stopAll();
         telemetry.addData("Status", "Autonomie terminata");
         telemetry.update();
@@ -109,12 +93,10 @@ public class ShootLeftPark extends LinearOpMode {
         return new DcMotor[]{leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive};
     }
 
-    /** Porneste lansatorul si trage de n ori cu transfer + transfer2 (ca right_bumper din TeleOp). */
     private void shoot(int n) {
         launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
 
         for (int i = 0; i < n && opModeIsActive(); i++) {
-            // asteapta pana lansatorul e la viteza (max 3 sec)
             timer.reset();
             while (opModeIsActive() && launcher.getVelocity() < LAUNCHER_MIN_VELOCITY && timer.seconds() < 3) {
                 telemetry.addData("Velocity", launcher.getVelocity());
@@ -122,7 +104,6 @@ public class ShootLeftPark extends LinearOpMode {
                 telemetry.update();
             }
 
-            // impinge o bila
             transfer.setPower(1);
             transfer2.setPower(1);
             sleep(FEED_MS);
@@ -139,13 +120,6 @@ public class ShootLeftPark extends LinearOpMode {
         transfer2.setPower(0);
     }
 
-    /**
-     * Misca robotul cu encodere.
-     * forwardCm: pozitiv = fata, negativ = spate
-     * rightCm:   pozitiv = dreapta, negativ = stanga
-     * Semnele sunt luate din mecanumDrive() din TeleOp
-     * (acolo left_stick_x face strafe, right_stick_x roteste).
-     */
     private void drive(double forwardCm, double rightCm) {
         int f = (int) Math.round(forwardCm * TICKS_PER_CM);
         int s = (int) Math.round(rightCm * TICKS_PER_CM * STRAFE_FACTOR);
