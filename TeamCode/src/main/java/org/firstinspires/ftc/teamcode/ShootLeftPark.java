@@ -28,14 +28,14 @@ public class ShootLeftPark extends LinearOpMode {
     static final double TICKS_PER_CM  = TICKS_PER_REV / (WHEEL_DIAM_CM * Math.PI);
     static final double TILE_CM       = 60.96;   // un patrat = 24 inch
     static final double STRAFE_FACTOR = 1.1;     // creste daca strafe-ul ramane scurt
-    static final double DRIVE_POWER   = 0.5;
+    static final double DRIVE_POWER   = 0.8;
 
     // ---------- Lansator (aceleasi valori ca in TeleOp) ----------
     static final int    LAUNCHER_TARGET_VELOCITY = 1250;
     static final int    LAUNCHER_MIN_VELOCITY    = 1100;
     static final int    SHOTS                    = 4;
     static final long   FEED_MS                  = 300;  // cat merge transferul pentru o bila
-    static final long   BETWEEN_SHOTS_MS         = 500;  // pauza intre bile
+    static final long   BETWEEN_SHOTS_MS         = 300;  // pauza intre bile
 
     private DcMotor leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive;
     private DcMotorEx launcher;
@@ -97,7 +97,7 @@ public class ShootLeftPark extends LinearOpMode {
         drive(0 * TILE_CM, 105);
 
         // 3. 2 patrate la dreapta
-        drive(-230, 0 * TILE_CM);
+        drive(-220, 0 * TILE_CM);
 
         // 4. Stop
         stopAll();
@@ -178,7 +178,7 @@ public class ShootLeftPark extends LinearOpMode {
             m.setPower(0);
             m.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
-        sleep(200);
+
     }
 
     private void stopAll() {
