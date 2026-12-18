@@ -72,7 +72,6 @@ public class Autonomie extends LinearOpMode {
         telemetry.update();
     }
 
-    // =====================================================================
     private void initHardware() {
         fL = hardwareMap.get(DcMotor.class, "front_left");
         fR = hardwareMap.get(DcMotor.class, "front_right");
@@ -85,7 +84,6 @@ public class Autonomie extends LinearOpMode {
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
-        // Aceleasi directii ca in TeleOp (Mcanum)
         fL.setDirection(DcMotor.Direction.FORWARD);
         fR.setDirection(DcMotor.Direction.REVERSE);
         bL.setDirection(DcMotor.Direction.REVERSE);
@@ -110,7 +108,6 @@ public class Autonomie extends LinearOpMode {
         launcher.setVelocity(0);
     }
 
-    // =====================================================================
     private void muta(double fl, double fr, double bl, double br, double factor) {
         if (!opModeIsActive()) return;
 
@@ -143,7 +140,6 @@ public class Autonomie extends LinearOpMode {
     private void trage() {
         if (!opModeIsActive()) return;
 
-        // Spin-up: asteapta pana launcher-ul ajunge la viteza
         launcher.setVelocity(LAUNCHER_VELOCITY);
         timer.reset();
         while (opModeIsActive() && timer.seconds() < TIMEOUT_SPINUP_S
@@ -153,7 +149,6 @@ public class Autonomie extends LinearOpMode {
             telemetry.update();
         }
 
-        // Trage: transfer + transfer2 + intake, ca la butonul de tragere din TeleOp
         transfer.setPower(1);
         transfer2.setPower(1);
         setIntake(1);
@@ -168,7 +163,6 @@ public class Autonomie extends LinearOpMode {
         launcher.setVelocity(0);
     }
 
-    // =====================================================================
     private void opresteTot() {
         setPutere(0);
         setMode(DcMotor.RunMode.RUN_USING_ENCODER);

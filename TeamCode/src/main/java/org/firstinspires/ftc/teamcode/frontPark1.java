@@ -11,7 +11,6 @@ public class frontPark1 extends LinearOpMode {
 
     private DcMotor frontLeft, frontRight, backLeft, backRight;
 
-    // Ajustează aceste valori pe teren pentru 5 căsuțe în spate și 2 căsuțe la dreapta
     private static final double BACK_POWER = -0.6;
     private static final long BACK_TIME_MS = 800;
 
@@ -41,10 +40,6 @@ public class frontPark1 extends LinearOpMode {
 
         if (!opModeIsActive()) return;
 
-
-        // 2. 5 CĂSUȚE ÎN SPATE
-        telemetry.addData("Meci", "Mers în spate (5 căsuțe)...");
-        telemetry.update();
         setDrivePowers(BACK_POWER, BACK_POWER, BACK_POWER, BACK_POWER);
         sleep(BACK_TIME_MS);
 
@@ -52,9 +47,6 @@ public class frontPark1 extends LinearOpMode {
         if (!opModeIsActive()) return;
         sleep(300);
 
-        // 3. 2 CĂSUȚE LATERAL DREAPTA (STRAFE)
-        telemetry.addData("Meci", "Strafe dreapta (2 căsuțe)...");
-        telemetry.update();
         setDrivePowers(
                 STRAFE_RIGHT_POWER,
                 -STRAFE_RIGHT_POWER,
@@ -63,10 +55,7 @@ public class frontPark1 extends LinearOpMode {
         );
         sleep(STRAFE_RIGHT_TIME_MS);
 
-        // Oprire finală
         stopDrive();
-        telemetry.addData("Stare", "Autonom Finalizat!");
-        telemetry.update();
     }
 
     private void setDrivePowers(double fl, double fr, double bl, double br) {

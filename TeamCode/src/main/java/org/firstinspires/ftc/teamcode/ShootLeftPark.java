@@ -17,8 +17,7 @@ public class ShootLeftPark extends LinearOpMode {
     static final double TICKS_PER_REV = 537.7;
     static final double WHEEL_DIAM_CM = 10.4;
     static final double TICKS_PER_CM  = TICKS_PER_REV / (WHEEL_DIAM_CM * Math.PI);
-    static final double TILE_CM       = 60.96;   // un patrat = 24 inch
-    static final double STRAFE_FACTOR = 1.1;     // creste daca strafe-ul ramane scurt
+    static final double STRAFE_FACTOR = 1.1;
     static final double DRIVE_POWER   = 0.8;
 
     static final int    LAUNCHER_TARGET_VELOCITY = 1250;
@@ -72,21 +71,17 @@ public class ShootLeftPark extends LinearOpMode {
         leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
 
-        telemetry.addData("Status", "Initialized - apasa START");
-        telemetry.update();
-
         waitForStart();
         if (isStopRequested()) return;
 
         shoot(SHOTS);
 
-        drive(0 * TILE_CM, 105);
+        drive(0, 105);
 
-        drive(-220, 0 * TILE_CM);
+        drive(-220, 0 );
 
         stopAll();
-        telemetry.addData("Status", "Autonomie terminata");
-        telemetry.update();
+
     }
 
     private DcMotor[] driveMotors() {
@@ -99,9 +94,7 @@ public class ShootLeftPark extends LinearOpMode {
         for (int i = 0; i < n && opModeIsActive(); i++) {
             timer.reset();
             while (opModeIsActive() && launcher.getVelocity() < LAUNCHER_MIN_VELOCITY && timer.seconds() < 3) {
-                telemetry.addData("Velocity", launcher.getVelocity());
-                telemetry.addData("Lansari", i);
-                telemetry.update();
+
             }
 
             transfer.setPower(1);
@@ -110,8 +103,6 @@ public class ShootLeftPark extends LinearOpMode {
             transfer.setPower(0);
             transfer2.setPower(0);
 
-            telemetry.addData("Lansari", i + 1);
-            telemetry.update();
             sleep(BETWEEN_SHOTS_MS);
         }
 
@@ -141,11 +132,7 @@ public class ShootLeftPark extends LinearOpMode {
 
         while (opModeIsActive() && (leftFrontDrive.isBusy() || rightFrontDrive.isBusy()
                 || leftBackDrive.isBusy() || rightBackDrive.isBusy())) {
-            telemetry.addData("LF", "%d / %d", leftFrontDrive.getCurrentPosition(), lfTarget);
-            telemetry.addData("RF", "%d / %d", rightFrontDrive.getCurrentPosition(), rfTarget);
-            telemetry.addData("LB", "%d / %d", leftBackDrive.getCurrentPosition(), lbTarget);
-            telemetry.addData("RB", "%d / %d", rightBackDrive.getCurrentPosition(), rbTarget);
-            telemetry.update();
+
         }
 
         for (DcMotor m : driveMotors()) {

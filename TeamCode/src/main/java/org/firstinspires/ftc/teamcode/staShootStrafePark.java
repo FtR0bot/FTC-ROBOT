@@ -71,9 +71,6 @@ public class staShootStrafePark extends LinearOpMode {
         leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
 
-        telemetry.addData("Status", "Initialized - apasa START");
-        telemetry.update();
-
         waitForStart();
         if (isStopRequested()) return;
 
@@ -98,23 +95,17 @@ public class staShootStrafePark extends LinearOpMode {
         launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
 
         for (int i = 0; i < n && opModeIsActive(); i++) {
-            // asteapta pana lansatorul e la viteza (max 3 sec)
             timer.reset();
             while (opModeIsActive() && launcher.getVelocity() < LAUNCHER_MIN_VELOCITY && timer.seconds() < 3) {
-                telemetry.addData("Velocity", launcher.getVelocity());
-                telemetry.addData("Lansari", i);
-                telemetry.update();
+
             }
 
-            // impinge o bila
             transfer.setPower(1);
             transfer2.setPower(1);
             sleep(FEED_MS);
             transfer.setPower(0);
             transfer2.setPower(0);
 
-            telemetry.addData("Lansari", i + 1);
-            telemetry.update();
             sleep(BETWEEN_SHOTS_MS);
         }
 

@@ -18,7 +18,7 @@ public class frontPark extends LinearOpMode {
     static final double WHEEL_DIAM_CM = 10.4;
     static final double TICKS_PER_CM  = TICKS_PER_REV / (WHEEL_DIAM_CM * Math.PI);
     static final double STRAFE_FACTOR = 1.1;
-    static final double DRIVE_POWER   = 0.9;
+    static final double DRIVE_POWER   = 1.0;
 
     private DcMotor leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive;
 
