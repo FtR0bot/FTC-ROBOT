@@ -11,20 +11,20 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "Shoot Left Park", group = "StarterBot")
+@Autonomous(name = "Shoot Left Park 1", group = "StarterBot")
 public class ShootLeftPark extends LinearOpMode {
 
     static final double TICKS_PER_REV = 537.7;
     static final double WHEEL_DIAM_CM = 10.4;
     static final double TICKS_PER_CM  = TICKS_PER_REV / (WHEEL_DIAM_CM * Math.PI);
     static final double STRAFE_FACTOR = 1.1;
-    static final double DRIVE_POWER   = 0.8;
+    static final double DRIVE_POWER   = 1;
 
     static final int    LAUNCHER_TARGET_VELOCITY = 1250;
     static final int    LAUNCHER_MIN_VELOCITY    = 1100;
     static final int    SHOTS                    = 4;
     static final long   FEED_MS                  = 300;  // cat merge transferul pentru o bila
-    static final long   BETWEEN_SHOTS_MS         = 300;  // pauza intre bile
+    static final long   BETWEEN_SHOTS_MS         = 3;  // pauza intre bile
 
     private DcMotor leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive;
     private DcMotorEx launcher;
@@ -78,7 +78,7 @@ public class ShootLeftPark extends LinearOpMode {
 
         drive(0, 105);
 
-        drive(-220, 0 );
+        drive(-204, 0 );
 
         stopAll();
 

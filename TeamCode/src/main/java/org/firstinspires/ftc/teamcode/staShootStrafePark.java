@@ -78,8 +78,6 @@ public class staShootStrafePark extends LinearOpMode {
 
         shoot(SHOTS);
 
-        rotate(180);
-
         drive(0 , 150);
 
         drive(5, 0);

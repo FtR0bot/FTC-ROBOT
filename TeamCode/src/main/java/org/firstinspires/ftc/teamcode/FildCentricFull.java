@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @TeleOp(name = "Field Centric Full", group = "StarterBot")
 public class FildCentricFull extends LinearOpMode {
@@ -58,10 +59,10 @@ public class FildCentricFull extends LinearOpMode {
 
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        frontRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        frontLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        frontRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        backLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        backRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(40, 0, 0, 12.5));
 
@@ -71,6 +72,9 @@ public class FildCentricFull extends LinearOpMode {
         transfer2.setPower(0);
 
         pinpoint.resetPosAndIMU();
+        pinpoint.setPosX(9, DistanceUnit.INCH);
+        pinpoint.setPosY(9, DistanceUnit.INCH);
+        pinpoint.setHeading(90, AngleUnit.DEGREES);
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -85,8 +89,12 @@ public class FildCentricFull extends LinearOpMode {
 
             telemetry.addData("Launcher velocity", launcher.getVelocity());
             telemetry.addData("Launcher ready", launcher.getVelocity() >= LAUNCHER_MIN_VELOCITY);
+            telemetry.addData("pos x", pinpoint.getPosX(DistanceUnit.INCH));
+            telemetry.addData("pos y", pinpoint.getPosY(DistanceUnit.INCH));
+            telemetry.addData("heading", pinpoint.getHeading(AngleUnit.RADIANS));
             telemetry.update();
         }
+
     }
 
     private void driveFieldCentric() {
