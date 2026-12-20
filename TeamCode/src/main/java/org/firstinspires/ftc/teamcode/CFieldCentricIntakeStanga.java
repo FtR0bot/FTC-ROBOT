@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
-@TeleOp(name = "c Field Centric Intake Stanga", group = "StarterBot")
+@TeleOp(name = "C Field Centric Intake Stanga", group = "StarterBot")
 public class CFieldCentricIntakeStanga extends LinearOpMode {
 
     private DcMotor frontLeft, frontRight, backLeft, backRight;

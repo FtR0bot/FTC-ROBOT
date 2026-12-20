@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "C Shoot Strafe Park", group = "StarterBot")
+@Autonomous(name = "C Sta Shoot Strafe Park", group = "StarterBot")
 public class staShootStrafePark extends LinearOpMode {
 
     static final double TICKS_PER_REV = 537.7;
@@ -76,13 +76,13 @@ public class staShootStrafePark extends LinearOpMode {
 
         sleep(8000);
 
-        drive(10 , 0);
-
         shoot(SHOTS);
 
-        drive(0, -110);
+        drive(-20 , 0);
 
-        drive(-5, 0 );
+        drive(0, -115);
+
+        drive(-10, 0 );
 
         stopAll();
 
