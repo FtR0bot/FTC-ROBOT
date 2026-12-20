@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "Shoot Left Park 1", group = "StarterBot")
+@Autonomous(name = "B Shoot Left Park", group = "StarterBot")
 public class ShootLeftPark extends LinearOpMode {
 
     static final double TICKS_PER_REV = 537.7;

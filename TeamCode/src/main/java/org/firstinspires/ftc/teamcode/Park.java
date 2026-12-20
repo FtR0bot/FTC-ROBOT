@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "Park", group = "StarterBot")
+@Autonomous(name = "A Park", group = "StarterBot")
 public class Park extends LinearOpMode {
 
     static final double TICKS_PER_REV = 537.7;

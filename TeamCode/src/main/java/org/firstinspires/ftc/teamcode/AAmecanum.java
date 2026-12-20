@@ -11,9 +11,9 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-@TeleOp(name = "Mecanum", group = "StarterBot")
+@TeleOp(name = "A Mecanum", group = "StarterBot")
 //@Disabled
-public class mecanum extends OpMode {
+public class AAmecanum extends OpMode {
 
 
     private DcMotor leftFrontDrive = null;

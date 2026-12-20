@@ -11,20 +11,20 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "Sta Shoot Strafe Park", group = "StarterBot")
+@Autonomous(name = "C Shoot Strafe Park", group = "StarterBot")
 public class staShootStrafePark extends LinearOpMode {
 
     static final double TICKS_PER_REV = 537.7;
     static final double WHEEL_DIAM_CM = 10.4;
     static final double TICKS_PER_CM  = TICKS_PER_REV / (WHEEL_DIAM_CM * Math.PI);
     static final double STRAFE_FACTOR = 1.1;
-    static final double DRIVE_POWER   = 0.9;
-    static final int    LAUNCHER_TARGET_VELOCITY = 1190;
+    static final double DRIVE_POWER   = 1;
+
+    static final int    LAUNCHER_TARGET_VELOCITY = 1250;
     static final int    LAUNCHER_MIN_VELOCITY    = 1100;
     static final int    SHOTS                    = 4;
     static final long   FEED_MS                  = 300;  // cat merge transferul pentru o bila
-    static final long   BETWEEN_SHOTS_MS         = 300;  // pauza intre bile
-    static final double CM_PER_180 = 113;   // de calibrat pe robot
+    static final long   BETWEEN_SHOTS_MS         = 3;  // pauza intre bile
 
     private DcMotor leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive;
     private DcMotorEx launcher;
@@ -74,15 +74,18 @@ public class staShootStrafePark extends LinearOpMode {
         waitForStart();
         if (isStopRequested()) return;
 
-        sleep(6000);
+        sleep(8000);
+
+        drive(10 , 0);
 
         shoot(SHOTS);
 
-        drive(0 , 150);
+        drive(0, -110);
 
-        drive(5, 0);
+        drive(-5, 0 );
 
         stopAll();
+
     }
 
     private DcMotor[] driveMotors() {
@@ -133,32 +136,13 @@ public class staShootStrafePark extends LinearOpMode {
 
         while (opModeIsActive() && (leftFrontDrive.isBusy() || rightFrontDrive.isBusy()
                 || leftBackDrive.isBusy() || rightBackDrive.isBusy())) {
+
         }
-
-
 
         for (DcMotor m : driveMotors()) {
             m.setPower(0);
             m.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
-
-    }
-
-
-
-    private void rotate(double degrees) {   // pozitiv = dreapta, negativ = stanga
-        drive(0, 0, degrees);
-    }
-
-    private void drive(double forwardCm, double rightCm, double turnDeg) {
-        int f = (int) Math.round(forwardCm * TICKS_PER_CM);
-        int s = (int) Math.round(rightCm * TICKS_PER_CM * STRAFE_FACTOR);
-        int r = (int) Math.round(turnDeg / 180.0 * CM_PER_180 * TICKS_PER_CM);
-
-        int lfTarget = leftFrontDrive.getCurrentPosition() + (-f - s - r);
-        int rfTarget = rightFrontDrive.getCurrentPosition() + (-f + s + r);
-        int lbTarget = leftBackDrive.getCurrentPosition() + (f - s + r);
-        int rbTarget = rightBackDrive.getCurrentPosition() + (f + s - r);
 
     }
 

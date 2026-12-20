@@ -12,8 +12,8 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
-@TeleOp(name = "Field Centric Full", group = "StarterBot")
-public class FildCentricFull extends LinearOpMode {
+@TeleOp(name = "c Field Centric Intake Stanga", group = "StarterBot")
+public class CFieldCentricIntakeStanga extends LinearOpMode {
 
     private DcMotor frontLeft, frontRight, backLeft, backRight;
     private DcMotorEx launcher;
@@ -106,8 +106,8 @@ public class FildCentricFull extends LinearOpMode {
         }
         double angle = heading - headingZero;
 
-        double y = gamepad1.left_stick_x;
-        double x = gamepad1.left_stick_y;
+        double y = -gamepad1.left_stick_x;
+        double x = -gamepad1.left_stick_y;
         double rx = gamepad1.right_stick_x;
 
         double rotX = x * Math.cos(-angle) - y * Math.sin(-angle);
